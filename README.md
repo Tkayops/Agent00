@@ -19,9 +19,9 @@ job description ──► parser.py ──► scraper.py ──► ranker.py ─
 ```
 
 1. **Parse** (`parser.py`): a Mistral model extracts the job title, skills, years of experience, domain and certifications as JSON.
-2. **Search** (`scraper.py`): Playwright runs a `site:linkedin.com/in` search on DuckDuckGo with the title and skills, and collects the profile links.
-3. **Rank** (`ranker.py`): each candidate is scored 0–10 against the job description, with a one-line reason. Malformed model output falls back to a score of 0 instead of crashing.
-4. **Save** (`main.py`): every search and its results are appended to `history.json` so past searches can be reviewed.
+2. **Search** (`scraper.py`): Playwright runs a `site:linkedin.com/in` search on DuckDuckGo with the title and skills, and collects each profile link with the text of its search result.
+3. **Rank** (`ranker.py`): each candidate's public search result (name, headline, location and snippet) is scored 0–10 against the job description, with a one-line reason. Malformed model output falls back to a score of 0 instead of crashing.
+4. **Save** (`main.py`): every search and its results are appended to `history.json` (kept local and git-ignored) so past searches can be reviewed.
 
 ## Setup
 
@@ -50,9 +50,8 @@ https://www.linkedin.com/in/...: Score 6 – Strong Java backend, no AWS or CI/C
 
 ## Limitations and roadmap
 
-- **Ranking uses the search result, not the full profile.** The candidate's profile URL is passed to the model, and the profile page itself isn't fetched yet. Next step: fetch the public profile text (or search snippet) and rank on that.
-- The browser runs visibly (`headless=False`) for debugging. Set `headless=True` in `scraper.py` for unattended runs.
-- DuckDuckGo may rate-limit or change its result markup, which breaks the `result-title-a` selector.
+- **Ranking uses the public search result** (name, headline, location and snippet), because LinkedIn profile pages need a login. Thin snippets get low scores, and the reason says what's missing.
+- **DuckDuckGo shows a bot check to automated browsers,** so the search step often returns no results. Next step: switch search to an official search API.
 - Planned: a web UI, export to CSV, and de-duplicating candidates across searches.
 
 ## Responsible use

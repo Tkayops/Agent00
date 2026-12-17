@@ -12,7 +12,11 @@ You are a recruitment agent.
 
 Given:
 Job Description: {job}
-Candidate Profile: {profile}
+Candidate Profile (public search result: name, headline, location, summary):
+{profile}
+
+Score only on what the profile text shows. If it gives too little information to judge,
+give a low score and say what is missing.
 
 Return a JSON like:
 {{
@@ -30,7 +34,10 @@ def extract_json_from_response(text):
         # Attempt to parse the first valid JSON object
         start = text.find('{')
         end = text.rfind('}') + 1
-        return json.loads(text[start:end])
+        result = json.loads(text[start:end])
+        result["score"] = max(0, min(10, int(result.get("score", 0))))
+        result.setdefault("reason", "")
+        return result
     except Exception as e:
         return {
             "score": 0,

@@ -29,22 +29,25 @@ def main():
     # 1. Parse the job description
     parsed = parse_job_description(job_description)
     print("\nParsed Job Details:\n", parsed)
+    if not parsed or not parsed.get("job_title"):
+        print("Could not read a job title from the description. Try again with more detail.")
+        return
 
     # 2. Search LinkedIn profiles using DuckDuckGo
     try:
-        links = search_candidates_google(parsed['job_title'], parsed['skills'])
-        print("\nFound Profiles:\n", links)
+        found = search_candidates_google(parsed['job_title'], parsed.get('skills', []))
+        print(f"\nFound {len(found)} profiles")
     except Exception as e:
         print(f"An error occurred during candidate search: {e}")
-        links = []
+        found = []
 
     # 3. Evaluate and rank candidates
     candidates = []
-    for link in links:
-        print(f"\nRanking candidate: {link}")
-        result = rank_candidate(job_description, link)
+    for person in found:
+        print(f"\nRanking candidate: {person['url']}")
+        result = rank_candidate(job_description, person["profile"])
         print(result)
-        candidates.append({"url": link, "evaluation": result})
+        candidates.append({"url": person["url"], "profile": person["profile"], "evaluation": result})
 
     # 4. Save to history
     save_to_history(job_description, candidates)

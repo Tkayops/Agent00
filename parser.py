@@ -28,8 +28,8 @@ parser_chain = LLMChain(llm=llm, prompt=prompt)
 def parse_job_description(text: str):
     result = parser_chain.run({"job_description": text})
     try:
-        # Parse the string result into a JSON object (dictionary)
-        parsed_result = json.loads(result)
+        # The model sometimes wraps the JSON in ```json fences or adds text around it
+        parsed_result = json.loads(result[result.find('{'):result.rfind('}') + 1])
         return parsed_result
     except json.JSONDecodeError:
         print("Failed to decode the result as JSON:", result)
@@ -49,4 +49,4 @@ prompt = PromptTemplate(
     template="Extract job details from this description:\n{job_description}\n{format_instructions}",
     input_variables=["job_description"],
     partial_variables={"format_instructions": parser.get_format_instructions()}
-)
+)
