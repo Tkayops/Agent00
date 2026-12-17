@@ -2,7 +2,7 @@ import json
 import datetime
 
 from parser import parse_job_description
-from scraper import search_candidates_google
+from scraper import search_candidates
 from ranker import rank_candidate
 
 HISTORY_FILE = "history.json"
@@ -33,9 +33,9 @@ def main():
         print("Could not read a job title from the description. Try again with more detail.")
         return
 
-    # 2. Search LinkedIn profiles using DuckDuckGo
+    # 2. Search public LinkedIn profiles with the Brave Search API
     try:
-        found = search_candidates_google(parsed['job_title'], parsed.get('skills', []))
+        found = search_candidates(parsed['job_title'], parsed.get('skills', []))
         print(f"\nFound {len(found)} profiles")
     except Exception as e:
         print(f"An error occurred during candidate search: {e}")
